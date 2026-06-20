@@ -3,14 +3,14 @@ package bootstrap
 import (
 	"ecommerce-app/internal/config"
 	"log"
+	"os"
+	"time"
 
 	orderHttp "ecommerce-order/internals/delivery/http"
 	orderRepository "ecommerce-order/internals/repository"
 	orderUsecase "ecommerce-order/internals/usecase"
 	"ecommerce-product/internals/client"
 	productHttp "ecommerce-product/internals/delivery/http"
-	productRepo "ecommerce-product/internals/repository"
-	productUsecase "ecommerce-product/internals/usecase"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/driver/postgres"
@@ -38,19 +38,18 @@ func StartApp() {
 		log.Fatalf("Critical: Gagal melakukan migrasi database: %v", err)
 	}
 
-	// Product
-	prodRepository := productRepo.NewProductRepository(db)
-	prodUsecase := productUsecase.NewProductUsecase(prodRepository)
-
-	// productClient
-	prodClient := client.NewProductClientImpl(prodUsecase)
+	prodServiceURL := os.Getenv("PRODUCT_SERVICE_URL")
+	if prodServiceURL == "" {
+		prodServiceURL = "http://localhost:8081"
+	}
+	productClientHTTP := client.NewProductClientHTTP(prodServiceURL, 5*time.Second)
 	// order
 	orderRepository := orderRepository.NewOrderRepository(db)
-	orderUsecase := orderUsecase.NewOrderUsecase(orderRepository, prodClient)
+	orderUsecase := orderUsecase.NewOrderUsecase(orderRepository, productClientHTTP)
 	// gin
 	r := gin.Default()
 	r.Use(productHttp.ErrorHandler())
-	productHttp.RegisterRoutes(r, prodUsecase)
+	
 	orderHttp.RegisterRoutes(r, orderUsecase)
 	log.Println("Aplikasi Modular Monolith berjalan di port :8080")
 	if err := r.Run(":8080"); err != nil {

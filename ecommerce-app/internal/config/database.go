@@ -19,8 +19,8 @@ func LoadConfig() *DBConfig {
 	return &DBConfig{
 		Host: getEnv("DB_HOST", "localhost"),
 		User:     getEnv("DB_USER", "postgres"),
-		Password: getEnv("DB_PASSWORD", "admin1234"),
-		DBName:   getEnv("DB_NAME", "ecommerce_db"),
+		Password: getEnv("DB_PASSWORD", "secret"),
+		DBName:   getEnv("DB_NAME", "ecommerce_order_db"),
 		Port:     getEnv("DB_PORT", "5432"),
 		SSLMode:  getEnv("DB_SSLMODE", "disable"),
 		TimeZone: getEnv("DB_TIMEZONE", "Asia/Jakarta"),
