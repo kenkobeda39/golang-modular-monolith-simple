@@ -15,7 +15,7 @@ FROM alpine:3.20
 
 WORKDIR /app
 
-# ---- KUNCI PENYELESAIAN: Install tzdata di Alpine ----
+# ----Install tzdata di Alpine ----
 RUN apk --no-cache add tzdata
 
 COPY --from=builder /app/product-service .

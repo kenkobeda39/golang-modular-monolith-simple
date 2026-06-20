@@ -47,3 +47,12 @@ go get -u gorm.io/driver/postgres
 - pada ecommerce-products dan ecommerce-order, kita tidak bisa menggunakan folder internal
 - karena ada pembatasan dari Go, jika menggunakan folder `internal`
 - jadi kita ganti dengan `internals` agar bisa di gunakan oleh package lainnya.
+
+```bash
+set DB_HOST=localhost
+set DB_PORT=5432
+set DB_NAME=ecommerce_order_db
+set PRODUCT_SERVICE_URL=http://localhost:8081
+
+go run main.go
+```
