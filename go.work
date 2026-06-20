@@ -1,0 +1,8 @@
+go 1.26.2
+
+use (
+	./ecommerce-app
+	./ecommerce-order
+	./ecommerce-product
+	./ecommerce-product-client
+)
