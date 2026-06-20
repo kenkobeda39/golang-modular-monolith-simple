@@ -1,15 +1,56 @@
 services:
-  postgres:
+  # 1. DATABASE UNTUK PRODUCT SERVICE
+  postgres-product:
     image: postgres:15-alpine
-    container_name: postgres-monolith
+    container_name: eco-postgres-product
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: admin1234
-      POSTGRES_DB: ecommerce_db
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: ecommerce_product_db
+    ports:
+      - "5431:5432"
+    volumes:
+      - pgdata_product:/var/lib/postgresql/data
+    # ---- TAMBAHKAN HEALTHCHECK DI SINI ----
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ecommerce_product_db"]
+      interval: 3s
+      timeout: 3s
+      retries: 5
+
+  # 2. DATABASE UNTUK ORDER SERVICE
+  postgres-order:
+    image: postgres:15-alpine
+    container_name: eco-postgres-order
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: ecommerce_order_db
     ports:
       - "5432:5432"
     volumes:
-      - pgdata_monolith:/var/lib/postgresql/data
+      - pgdata_order:/var/lib/postgresql/data
+
+  # 3. MICROSERVICE PRODUCT (Jalan di Docker)
+  product-service:
+    build:
+      context: ./ecommerce-product
+      dockerfile: Dockerfile
+    container_name: eco-product-service
+    ports:
+      - "8081:8081"
+    environment:
+      - DB_HOST=postgres-product
+      - DB_USER=postgres
+      - DB_PASSWORD=secret
+      - DB_NAME=ecommerce_product_db
+      - DB_PORT=5432
+      - APP_PORT=:8081
+    # ---- PERBARUI DEPENDS_ON DI SINI ----
+    depends_on:
+      postgres-product:
+        condition: service_healthy
 
 volumes:
-  pgdata_monolith:
+  pgdata_product:
+  pgdata_order:

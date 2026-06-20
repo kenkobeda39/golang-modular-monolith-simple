@@ -33,12 +33,17 @@ type ProductHandler struct {
 	usecase domain.ProductUsecase
 }
 
+type ReduceStockAPIRequest struct{
+	Quantity int `json:"quantity" binding:"required,gt=0"`
+}
+
 func RegisterRoutes(r gin.IRouter, usecase domain.ProductUsecase){
 	handler := &ProductHandler{usecase: usecase}
 	api := r.Group("/api/products")
 	{
 		api.POST("", handler.CreateProduct)
 		api.GET("/:id", handler.GetProduct)
+		api.POST("/:id/reduce-stock", handler.ReduceStock)
 	}
 }
 func (h *ProductHandler) CreateProduct(c *gin.Context) {
@@ -62,4 +67,18 @@ func (h *ProductHandler) GetProduct(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, mapToProductResponse(product))
+}
+
+func (h *ProductHandler) ReduceStock(c *gin.Context) {
+	id := c.Param("id")
+	var req ReduceStockAPIRequest
+	if err:= c.ShouldBindJSON(&req);err!=nil{
+		c.Error(domain.NewBadRequestError(err.Error()))
+		return
+	}
+	if err := h.usecase.ReduceStock(c.Request.Context(),id, req.Quantity);err!=nil{
+		c.Error(err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "stock reduced successfully"})
 }

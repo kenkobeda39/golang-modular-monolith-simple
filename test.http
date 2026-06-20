@@ -1,5 +1,5 @@
 # POST
-POST http://localhost:8080/api/products
+POST http://localhost:8081/api/products
 Content-Type: application/json
 
 {
@@ -9,7 +9,7 @@ Content-Type: application/json
 }
 
 ### GET PRODUCT
-GET http://localhost:8080/api/products/f0702543-1b6e-45af-99d1-8e1e0c6fc952
+GET http://localhost:8081/api/products/7c34e4de-4c77-41fc-864e-25e49f5627a8
 Content-Type: application/json
 
 ### CREATE PRODUCT
@@ -17,6 +17,14 @@ POST http://localhost:8080/api/orders
 Content-Type: application/json
 
 {
-    "product_id": "f0702543-1b6e-45af-99d1-8e1e0c6fc952",
+    "product_id": "7c34e4de-4c77-41fc-864e-25e49f5627a8",
     "quantity": 5
+}
+
+### POST REDUCE STOCK
+POST http://localhost:8081/api/products/7c34e4de-4c77-41fc-864e-25e49f5627a8/reduce-stock
+Content-Type: application/json
+
+{
+    "quantity": 3
 }
