@@ -43,3 +43,7 @@ go get -u github.com/gin-gonic/gin
 go get -u gorm.io/gorm
 go get -u gorm.io/driver/postgres
 ```
+
+- pada ecommerce-products dan ecommerce-order, kita tidak bisa menggunakan folder internal
+- karena ada pembatasan dari Go, jika menggunakan folder `internal`
+- jadi kita ganti dengan `internals` agar bisa di gunakan oleh package lainnya.
